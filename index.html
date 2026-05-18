@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScreenManager DOOH - Sistema Híbrido Profissional</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .hidden { display: none !important; }
+        .bg-primary { background-color: #0046b3; }
+        .text-primary { color: #0046b3; }
+        .bg-sidebar { background-color: #00368c; }
+        
+        /* Modos de Visualização Físicos para a TV Player */
+        .mode-horizontal { width: 100vw; height: 100vh; object-fit: cover; }
+        .mode-vertical { width: 100vw; height: 100vh; object-fit: cover; transform: rotate(0deg); }
+        
+        /* Oculta barras de rolagem no modo TV para não estragar a estética comercial */
+        .tv-body { overflow: hidden; background-color: #000000; }
+    </style>
+</head>
+<body id="app-body" class="bg-slate-50 font-sans antialiased text-slate-800 transition-all">
+
+    <div id="screen-gate" class="min-h-screen flex flex-col justify-center items-center p-6 bg-slate-900 text-white">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-black tracking-wider text-blue-500 mb-2"><i class="fa-solid fa-rectangle-ad mr-2"></i>SCREENMANAGER DOOH</h1>
+            <p class="text-slate-400 text-sm font-medium">Selecione o modo de operação deste dispositivo:</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-2xl">
+            <button onclick="bootAppMode('dashboard')" class="bg-slate-800 border-2 border-slate-700 hover:border-blue-500 p-6 rounded-2xl flex flex-col items-center text-center transition group">
+                <i class="fa-solid fa-mobile-screen-button text-5xl text-blue-400 mb-4 group-hover:scale-110 transition"></i>
+                <span class="text-xl font-bold block mb-1">Painel de Controle</span>
+                <span class="text-xs text-slate-400">Acesso via celular ou PC para gerenciar clientes, mídias e cadastros.</span>
+            </button>
+            <button onclick="bootAppMode('tv-player')" class="bg-slate-800 border-2 border-slate-700 hover:border-green-500 p-6 rounded-2xl flex flex-col items-center text-center transition group">
+                <i class="fa-solid fa-tv text-5xl text-green-400 mb-4 group-hover:scale-110 transition"></i>
+                <span class="text-xl font-bold block mb-1">Modo Televisão (Player)</span>
+                <span class="text-xs text-slate-400">Instale na TV Box. Transforma a tela no reprodutor oficial das playlists em ordem.</span>
+            </button>
+        </div>
+    </div>
+
+
+    <div id="screen-welcome" class="min-h-screen flex flex-col justify-between items-center p-6 bg-white hidden">
+        <div class="flex flex-col items-center mt-16 text-center">
+            <div class="flex items-center space-x-3 text-3xl font-black text-primary mb-2">
+                <i class="fa-solid fa-rectangle-ad text-4xl"></i>
+                <span>SCREENMANAGER</span>
+                <span class="bg-green-500 text-white text-[10px] font-bold tracking-widest uppercase px-2 py-0.5 rounded">PRO</span>
+            </div>
+            <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">Console de Gestão para até 500+ Telas</p>
+        </div>
+
+        <div class="w-full max-w-sm space-y-4">
+            <button onclick="switchDashboardScreen('screen-login')" class="w-full border-2 border-slate-200 text-slate-700 font-bold py-3.5 rounded-xl hover:bg-slate-50 transition">ENTRAR NO PAINEL</button>
+            <button onclick="switchDashboardScreen('screen-register')" class="w-full bg-primary text-white font-bold py-3.5 rounded-xl hover:bg-blue-700 transition shadow-lg">CADASTRO GRÁTIS</button>
+        </div>
+
+        <div class="text-center mb-12">
+            <h2 class="text-xl font-black text-slate-800">Gerencie de forma simples e excepcional</h2>
+            <p class="text-primary font-bold text-base mt-1">Totens e Monitores Publicitários</p>
+        </div>
+    </div>
+
+    <div id="screen-register" class="min-h-screen flex flex-col justify-center items-center p-4 bg-slate-100 hidden">
+        <div class="w-full max-w-md bg-white p-8 rounded-2xl shadow-xl relative">
+            <button onclick="switchDashboardScreen('screen-welcome')" class="absolute top-5 right-5 text-slate-400"><i class="fa-solid fa-xmark text-xl"></i></button>
+            <h2 class="text-2xl font-black text-slate-800 text-center mb-6">Criar Conta Administrativa</h2>
+            <form onsubmit="handleAuth(event)" class="space-y-4">
+                <input type="text" placeholder="Nome Completo" required class="w-full border p-3 rounded-xl outline-none">
+                <input type="email" placeholder="Seu Melhor E-mail" required class="w-full border p-3 rounded-xl outline-none">
+                <input type="password" placeholder="Crie uma Senha" required class="w-full border p-3 rounded-xl outline-none">
+                <button type="submit" class="w-full bg-primary text-white py-3.5 rounded-xl font-bold">CADASTRAR E ENTRAR</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="screen-login" class="min-h-screen flex flex-col justify-center items-center p-4 bg-slate-100 hidden">
+        <div class="w-full max-w-md bg-white p-8 rounded-2xl shadow-xl relative">
+            <button onclick="switchDashboardScreen('screen-welcome')" class="absolute top-5 right-5 text-slate-400"><i class="fa-solid fa-xmark text-xl"></i></button>
+            <h2 class="text-2xl font-black text-slate-800 text-center mb-6">Acessar Console Celular</h2>
+            <form onsubmit="handleAuth(event)" class="space-y-4">
+                <input type="email" required value="admin@midia.com" class="w-full border p-3 rounded-xl outline-none">
+                <input type="password" required value="123456" class="w-full border p-3 rounded-xl outline-none">
+                <button type="submit" class="w-full bg-primary text-white py-3.5 rounded-xl font-bold">ENTRAR AGORA</button>
+            </form>
+        </div>
+    </div>
+
+
+    <div id="screen-dashboard" class="min-h-screen flex flex-col hidden">
+        <header class="bg-primary text-white px-4 py-3.5 flex justify-between items-center shadow-md sticky top-0 z-50">
+            <div class="flex items-center space-x-3">
+                <button onclick="toggleSidebar()" class="text-2xl md:hidden"><i class="fa-solid fa-bars"></i></button>
+                <span class="font-black tracking-wider text-sm md:text-base"><i class="fa-solid fa-mobile-screen mr-1"></i> PAINEL DE CONTROLE</span>
+            </div>
+            <button onclick="location.reload()" class="bg-blue-700 hover:bg-slate-800 px-3 py-1.5 rounded-lg font-bold text-xs transition"><i class="fa-solid fa-rotate mr-1"></i>Alternar Modo</button>
+        </header>
+
+        <div class="flex flex-1 min-h-[calc(100vh-60px)]">
+            <aside id="sidebar" class="bg-sidebar text-blue-100 w-64 space-y-2 py-6 px-3 absolute inset-y-0 left-0 transform -translate-x-full md:relative md:translate-x-0 transition duration-200 z-40 shadow-xl">
+                <nav class="space-y-1">
+                    <button onclick="showTab('tab-tvs')" id="btn-tab-tvs" class="sidebar-btn w-full flex items-center space-x-3.5 px-4 py-3 rounded-xl bg-blue-700 text-white font-bold text-left">
+                        <i class="fa-solid fa-desktop w-5"></i> <span>Gerenciar TVs</span>
+                    </button>
+                    <button onclick="showTab('tab-arquivos')" id="btn-tab-arquivos" class="sidebar-btn w-full flex items-center space-x-3.5 px-4 py-3 rounded-xl hover:bg-blue-800/60 font-medium text-left">
+                        <i class="fa-regular fa-image w-5"></i> <span>Biblioteca de Arquivos</span>
+                    </button>
+                    <button onclick="showTab('tab-playlists')" id="btn-tab-playlists" class="sidebar-btn w-full flex items-center space-x-3.5 px-4 py-3 rounded-xl hover:bg-blue-800/60 font-medium text-left">
+                        <i class="fa-solid fa-list-check w-5"></i> <span>Playlists Ativas</span>
+                    </button>
+                </nav>
+            </aside>
+
+            <main class="flex-1 p-4 md:p-8 overflow-y-auto w-full">
+                
+                <section id="tab-tvs" class="tab-content space-y-6">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b pb-4">
+                        <div>
+                            <h1 class="text-xl font-black text-slate-800">Suas Telas Vinculadas</h1>
+                            <p class="text-slate-400 text-xs">Mude as playlists e as rotações direto do celular.</p>
+                        </div>
+                        <button onclick="openModal('modal-tv')" class="bg-blue-600 text-white px-4 py-2 rounded-xl font-bold text-sm w-full sm:w-auto"><i class="fa-solid fa-plus mr-1"></i>VINCULAR TV</button>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse whitespace-nowrap">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-500 font-bold text-xs border-b uppercase">
+                                        <th class="p-4">Nome da TV</th>
+                                        <th class="p-4">Sentido da Tela</th>
+                                        <th class="p-4">Playlist Atual</th>
+                                        <th class="p-4 text-center">Remover</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-tvs-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="tab-arquivos" class="tab-content space-y-6 hidden">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b pb-4">
+                        <div>
+                            <h1 class="text-xl font-black text-slate-800">Imagens e Vídeos Publicitários</h1>
+                            <p class="text-slate-400 text-xs">Estas mídias alimentarão as playlists das TVs.</p>
+                        </div>
+                        <button onclick="openModal('modal-media')" class="bg-blue-600 text-white px-4 py-2 rounded-xl font-bold text-sm w-full sm:w-auto"><i class="fa-solid fa-cloud-arrow-up mr-1"></i>SUBIR MÍDIA</button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4" id="gallery-media-container"></div>
+                </section>
+
+                <section id="tab-playlists" class="tab-content space-y-6 hidden">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b pb-4">
+                        <div>
+                            <h1 class="text-xl font-black text-slate-800">Ordem de Exibição (Playlists)</h1>
+                            <p class="text-slate-400 text-xs">Controlador de loops sequenciais cronológicos.</p>
+                        </div>
+                        <button onclick="openModal('modal-playlist')" class="bg-blue-600 text-white px-4 py-2 rounded-xl font-bold text-sm w-full sm:w-auto"><i class="fa-solid fa-plus mr-1"></i>CRIAR PLAYLIST</button>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+                        <table class="w-full text-left border-collapse whitespace-nowrap">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-500 font-bold text-xs border-b uppercase">
+                                    <th class="p-4">Nome da Lista</th>
+                                    <th class="p-4">Modo de Loop</th>
+                                    <th class="p-4">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-playlists-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+
+    <div id="screen-tv-player" class="w-screen h-screen bg-black hidden flex-col justify-center items-center relative select-none">
+        <img id="tv-media-render-node" src="" class="mode-horizontal">
+        
+        <div id="tv-status-toast" class="absolute top-4 right-4 bg-slate-900/90 text-white border border-slate-700 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 shadow-2xl transition opacity-100">
+            <span class="w-2 h-2 rounded-full bg-green-500 animate-ping"></span>
+            <span>Terminal Ativo • <span id="tv-active-name-lbl">TV Player</span></span>
+            <button onclick="location.reload()" class="ml-2 bg-slate-700 text-2xs px-1.5 py-0.5 rounded text-slate-300 hover:text-white">Sair</button>
+        </div>
+    </div>
+
+
+    <div id="modal-tv" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden z-50">
+        <div class="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl">
+            <h3 class="text-base font-black mb-4"><i class="fa-solid fa-desktop text-blue-600 mr-1"></i> Vincular Novo Ponto de TV</h3>
+            <form onsubmit="actionAddTV(event)" class="space-y-4">
+                <input id="form-tv-name" type="text" placeholder="Ex: TV 1 - Academia Recepção" required class="w-full border p-3 rounded-xl outline-none">
+                <select id="form-tv-orientation" class="w-full border p-3 rounded-xl outline-none font-medium">
+                    <option value="horizontal">Horizontal (Padrão de Parede 16:9)</option>
+                    <option value="vertical">Vertical (Modo Totem / Retrato 9:16)</option>
+                </select>
+                <div class="flex justify-end space-x-2">
+                    <button type="button" onclick="closeModal('modal-tv')" class="px-4 py-2 text-sm text-slate-500">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 text-sm bg-primary text-white rounded-xl font-bold">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-media" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden z-50">
+        <div class="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl">
+            <h3 class="text-base font-black mb-4"><i class="fa-solid fa-cloud-arrow-up text-blue-600 mr-1"></i> Carregar Nova Arte Comercial</h3>
+            <form onsubmit="actionAddMedia(event)" class="space-y-4">
+                <input id="form-media-name" type="text" placeholder="Ex: Anúncio Hambúrguer Promo" required class="w-full border p-3 rounded-xl outline-none">
+                <select id="form-media-url" class="w-full border p-3 rounded-xl outline-none font-medium text-slate-700">
+                    <option value="https://images.unsplash.com/photo-1542751371-adc38448a05e?w=800&q=80">Conceito Comercial Varejo (Horizontal)</option>
+                    <option value="https://images.unsplash.com/photo-1551434678-e076c223a692?w=800&q=80">Conceito Corporativo Tech (Horizontal)</option>
+                    <option value="https://images.unsplash.com/photo-1560179707-f14e90ef3623?w=800&q=80">Conceito Loja de Roupas / Vitrines (Vertical)</option>
+                </select>
+                <div class="flex justify-end space-x-2">
+                    <button type="button" onclick="closeModal('modal-media')" class="px-4 py-2 text-sm text-slate-500">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 text-sm bg-primary text-white rounded-xl font-bold">Upload</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-playlist" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden z-50">
+        <div class="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl">
+            <h3 class="text-base font-black mb-4"><i class="fa-solid fa-list-check text-blue-600 mr-1"></i> Nova Grade de Loops</h3>
+            <form onsubmit="actionAddPlaylist(event)" class="space-y-4">
+                <input id="form-playlist-name" type="text" placeholder="Ex: Playlist Padaria Principal" required class="w-full border p-3 rounded-xl outline-none">
+                <div class="flex justify-end space-x-2">
+                    <button type="button" onclick="closeModal('modal-playlist')" class="px-4 py-2 text-sm text-slate-500">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 text-sm bg-primary text-white rounded-xl font-bold">Criar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <script>
+        // Banco de Dados Local Integrado Híbrido
+        let db = {
+            tvs: JSON.parse(localStorage.getItem('hybrid_dooh_tvs')) || [
+                { id: 1, name: "KTC SMART TV 1 - Padaria Centro", playlist: "Grade Comercial A", orientation: "horizontal" },
+                { id: 2, name: "Totem Vertical 1 - Entrada Shopping", playlist: "Grade Comercial A", orientation: "vertical" }
+            ],
+            medias: JSON.parse(localStorage.getItem('hybrid_dooh_medias')) || [
+                { id: 1, name: "Varejo_Alimentos.jpg", url: "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=800&q=80" },
+                { id: 2, name: "Corporativo_Tech.jpg", url: "https://images.unsplash.com/photo-1551434678-e076c223a692?w=800&q=80" },
+                { id: 3, name: "Campanha_Moda_Fashion.jpg", url: "https://images.unsplash.com/photo-1560179707-f14e90ef3623?w=800&q=80" }
+            ],
+            playlists: JSON.parse(localStorage.getItem('hybrid_dooh_playlists')) || [
+                { id: 1, name: "Grade Comercial A" }
+            ]
+        };
+
+        let tvEngineLoop = null; // Guardião da cronologia da TV
+
+        function syncDB() {
+            localStorage.setItem('hybrid_dooh_tvs', JSON.stringify(db.tvs));
+            localStorage.setItem('hybrid_dooh_medias', JSON.stringify(db.medias));
+            localStorage.setItem('hybrid_dooh_playlists', JSON.stringify(db.playlists));
+            renderDashboardUI();
+        }
+
+        // Seletor de Inicialização de Dispositivo (Híbrido)
+        function bootAppMode(mode) {
+            document.getElementById('screen-gate').classList.add('hidden');
+            
+            if(mode === 'dashboard') {
+                // Abre o ecossistema administrativo
+                switchDashboardScreen('screen-welcome');
+            } else if(mode === 'tv-player') {
+                // Transforma o dispositivo na TV Reprodutora Oficial
+                bootTvPlayerHardware();
+            }
+        }
+
+        function switchDashboardScreen(screenId) {
+            document.getElementById('screen-welcome').classList.add('hidden');
+            document.getElementById('screen-register').classList.add('hidden');
+            document.getElementById('screen-login').classList.add('hidden');
+            document.getElementById('screen-dashboard').classList.add('hidden');
+            
+            document.getElementById(screenId).classList.remove('hidden');
+            if(screenId === 'screen-dashboard') showTab('tab-tvs');
+        }
+
+        function handleAuth(e) { e.preventDefault(); switchDashboardScreen('screen-dashboard'); }
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('-translate-x-full'); }
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+        function closeModal(id
